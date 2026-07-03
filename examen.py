@@ -1,0 +1,75 @@
+#examen
+peliculas = {
+ 'S001': ['Stranger Things', 'Netflix', 'Ciencia Ficcion', 'TEEN', True],
+ 'S002': ['The Mandalorian', 'Disney+', 'Sci-Fi', 'TEEN', False],
+ 'S003': ['The Boys', 'Prime Video', 'Accion', '18+', False]
+}
+metricas = {
+ 'S001': [0, 450],
+ 'S002': [2500, 120],
+ 'S003': [0, 890]
+}
+
+def displaymenu():
+    print("========== MENÚ PRINCIPAL ==========")
+    print("1. Total de reproducciones por plataforma")
+    print("2. Búsqueda de series por rango de vistas")
+    print("3. Actualizar precio de arriendo")
+    print("4. Agregar nueva serie")
+    print("5. Eliminar serie")
+    print("6. Salir")
+    print("=====================================")
+    
+def validar_menu(min,max):
+    while True:
+        try:
+            user_input=int(input("Elija una opcion ingresando el numero correspondiente: "))
+        except: print(f"Ingrese un numero entre {min} y {max}")
+        else:
+            if min<=user_input<=max:
+                return user_input
+            else: print(f"Ingrese un numero entre {min} y {max}")
+
+def reproducciones_mostrar(plataforma_local):
+    for codigo in peliculas:
+        if peliculas[codigo][1].lower()==plataforma_local.lower():
+            print(f"Reproducciones de {peliculas[codigo][1]}: {metricas[codigo][1]}")
+            return
+    print(f"No se encontro la plataforma {plataforma_local}")
+            
+def busqueda_rango(min_vistas,max_vistas):
+    resultados=[]
+    for codigo in metricas:
+        if min_vistas<=metricas[codigo][1]<=max_vistas:
+            resultados.append(
+                f"{peliculas[codigo][0]}--{codigo}"
+            )
+    if resultados:
+        resultados.sort()
+        print(f"Peliculas encontradas entre {min_vistas} y {max_vistas}:")
+        for item in resultados:
+            print(item)
+    else: print("No hay series en ese rango de reproducciones.")
+
+def main():
+    displaymenu()
+    user_input=validar_menu(1,6)
+    match user_input:
+        case 1:
+            plataforma=input("Ingrese la plataforma de la cual quiere visualizar reproducciones: ")
+            reproducciones_mostrar(plataforma)
+        case 2:
+            while True:
+                try:
+                    min_vistas=int(input("Ingrese el minimo de vistas deseado: "))
+                    max_vistas=int(input("Ingrese el maximo de visitas deseado: "))
+                except: print("Debe ingresar valores enteros")
+                else:
+                    if min_vistas>=0 and max_vistas>=0:
+                        break
+            busqueda_rango(min_vistas,max_vistas)
+            
+main()
+                
+            
+    
