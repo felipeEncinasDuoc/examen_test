@@ -51,7 +51,16 @@ def busqueda_rango(min_vistas,max_vistas):
             print(item)
     else: print("No hay series en ese rango de reproducciones.")
 
+def actualizar_precio(codigo,precio_nuevo):
+    for codigo_en_lista in metricas:
+        if codigo_en_lista.lower()==codigo.lower():
+            metricas[codigo_en_lista][0]=precio_nuevo
+            return True 
+        else: return False
+        
+
 def main():
+    
     displaymenu()
     user_input=validar_menu(1,6)
     match user_input:
@@ -68,8 +77,28 @@ def main():
                     if min_vistas>=0 and max_vistas>=0:
                         break
             busqueda_rango(min_vistas,max_vistas)
+        case 3:
+            target_codigo=input("Ingrese el codigo de la serie a actualizar")
+            while True:
+                try:
+                    nuevo_precio=int(input("Ingrese el nuevo valor a asignar"))
+                except: print("Debe ingresar un numero mayor o igual a 0")
+                else:
+                    if 0<=nuevo_precio:
+                        break
+                    else: print("Debe ingresar un numero mayor o igual a 0")
+            encontrado=actualizar_precio(target_codigo,nuevo_precio)
+            if encontrado:
+                metricas[target_codigo][0]=nuevo_precio
+                print("Precioactualizado")
+            else: print("El código no existe")
             
-main()
+                        
+
+    
+
+while True:
+    main()
                 
             
     
