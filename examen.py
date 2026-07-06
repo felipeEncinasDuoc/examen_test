@@ -52,15 +52,117 @@ def busqueda_rango(min_vistas,max_vistas):
     else: print("No hay series en ese rango de reproducciones.")
 
 def actualizar_precio(codigo,precio_nuevo):
+    global metricas
     for codigo_en_lista in metricas:
         if codigo_en_lista.lower()==codigo.lower():
-            metricas[codigo_en_lista][0]=precio_nuevo
+            metricas[codigo_en_lista][0]=int(precio_nuevo)
             return True 
         else: return False
         
+def validar_codigo(codigo):
+    if codigo.split():
+        if codigo not in peliculas:
+            return True
+        else:
+            return False
+    else:
+        return False
 
-def main():
+def validar_titulo(titulo):
+    if titulo.split():
+        return True
+    else:
+        print("Titulo no debe estar vacio")
+        return False
+
+def validar_plataforma(plataforma):
+    if plataforma.split():
+        return True
+    else:
+        print("Plataforma no debe estar vacio")
+        return False
+
+def validar_genero(genero):
+    if genero.split():
+        return True
+    else:
+        print("Genero no debe estar vacio")
+        return False
+
+def validar_clas(clas):
+    if clas=="TEEN" or clas=="+18":
+        return True
+    else:
+
+        return False
+
+def validar_og(og):
+    if og.lower()==("s"):
+        return True
+    elif og.lower()==("n"):
+        return False
+    else:
+        print("Debe ingresar 's' para si, o 'n' para no.")
+        return -1
+
+def validar_precio(precio):
+    try:
+        precio=int(precio)
+    except:
+        return False
+    else:
+        if precio>=0:
+            return True
+        else:
+            
+            return False
+        
+def validar_rep(rep):
+    try:
+        rep=int(rep)
+    except:
+        return False
+    else:
+        if rep>=0:
+            return True
+        else:
+            return False
+        
+def ingresar(codigo,titulo,plataforma,genero,clasificacion,original,precio,reproducciones,local_peliculas,local_metricas):
+    local_peliculas[codigo]=(
+        [titulo, plataforma, genero, clasificacion,original]
+        )
+    local_metricas[codigo]=(
+        [int(precio), int(reproducciones)]
+    )
+    return local_peliculas,local_metricas
     
+
+def eliminar(codigo):
+    existe_peliculas=False
+    existe_metricas=False
+    for item in peliculas:
+        if item.lower()==codigo.lower():
+            existe_peliculas=True 
+            nombre_enlistado_peliculas=item
+    for item in metricas:
+        if item.lower()==codigo.lower():
+            existe_metricas=True 
+            nombre_enlistado_metricas=item
+    if existe_peliculas and existe_metricas:
+        #uso la version del str que calza 1:1 en cuanto a mayusculas, extraido directamente del dict
+        print(f"Serie {peliculas[nombre_enlistado_peliculas][0]} eliminada")
+        peliculas.pop(nombre_enlistado_peliculas)
+        metricas.pop(nombre_enlistado_metricas)
+        return True
+    else:
+        print("Codigo no existe")
+        return False
+                
+        
+    
+
+while True:
     displaymenu()
     user_input=validar_menu(1,6)
     match user_input:
@@ -78,10 +180,10 @@ def main():
                         break
             busqueda_rango(min_vistas,max_vistas)
         case 3:
-            target_codigo=input("Ingrese el codigo de la serie a actualizar")
+            target_codigo=input("Ingrese el codigo de la serie a actualizar: ")
             while True:
                 try:
-                    nuevo_precio=int(input("Ingrese el nuevo valor a asignar"))
+                    nuevo_precio=int(input("Ingrese el nuevo valor a asignar: "))
                 except: print("Debe ingresar un numero mayor o igual a 0")
                 else:
                     if 0<=nuevo_precio:
@@ -89,16 +191,58 @@ def main():
                     else: print("Debe ingresar un numero mayor o igual a 0")
             encontrado=actualizar_precio(target_codigo,nuevo_precio)
             if encontrado:
-                metricas[target_codigo][0]=nuevo_precio
-                print("Precioactualizado")
-            else: print("El código no existe")
-            
-                        
-
-    
-
-while True:
-    main()
                 
-            
-    
+                metricas[target_codigo.upper()][0]=nuevo_precio
+                print("Precio actualizado")
+            else: print("El código no existe")
+        case 4:
+
+            codigo=input("Ingrese el codigo: ")
+            titulo=input("Ingrese el titulo: ")
+            plataforma=input("Ingrese la plataforma: ")
+            genero=input("Ingrese el genero: ")
+            clasificacion=input("Ingrese la clasificacion ('TEEN' o '+18'): ")
+            original=input("¿Es un titulo original? ingrese s/n: ")
+            precio=input("Ingrese precio: ")
+            reproducciones=input("Ingrese cantidad de reproducciones: ")
+            validado=True
+            if not validar_codigo(codigo):
+                validado=False
+                if not codigo.split():
+                    print("ERROR: Ningun campo puede quedar vacio.")   
+                else: print("Codigo ya existe")
+            if not validar_titulo(titulo):
+                validado=False
+                print("ERROR: Ningun campo puede quedar vacio.") 
+            if not validar_plataforma(plataforma):
+                validado=False
+                print("ERROR: Ningun campo puede quedar vacio.") 
+            if not validar_genero(genero):
+                validado=False
+                print("ERROR: Ningun campo puede quedar vacio.") 
+            if not validar_clas(clasificacion):
+                validado=False
+                print("ERROR: Clasificación debe ser 'TEEN' or '+18'")
+            if validar_og(original)==-1:
+                validado=False
+                print("ERROR: Debe ingresar s/n para determinar si es un titulo original")
+            if not validar_precio(precio):
+                validado=False
+                print("ERROR: Debe ingresar un precio como numero entero mayor o igual a 0")
+            if not validar_rep(reproducciones):
+                validado=False
+                print("ERROR: Debe ingresar cantidad de reproducciones como numero entero mayor o igual a 0")
+            if validado:
+                peliculas,metricas=ingresar(codigo,titulo,plataforma,genero,clasificacion,original,precio,reproducciones,peliculas,metricas)
+                print(f" Serie {titulo} ({codigo}) ingresada con exito")
+            else:
+                print("ERROR: No se ha ingresado la serie con exito")
+        case 5:
+            target=input("Ingrese el codigo de la serie a eliminar: ")
+            eliminar(target)
+        case 6:
+            break
+                
+                    
+                
+        
