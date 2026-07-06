@@ -52,12 +52,11 @@ def busqueda_rango(min_vistas,max_vistas):
     else: print("No hay series en ese rango de reproducciones.")
 
 def actualizar_precio(codigo,precio_nuevo):
-    global metricas
     for codigo_en_lista in metricas:
         if codigo_en_lista.lower()==codigo.lower():
-            metricas[codigo_en_lista][0]=int(precio_nuevo)
+            metricas[codigo_en_lista][0]=precio_nuevo
             return True 
-        else: return False
+    return False
         
 def validar_codigo(codigo):
     if codigo.split():
@@ -180,21 +179,28 @@ while True:
                         break
             busqueda_rango(min_vistas,max_vistas)
         case 3:
-            target_codigo=input("Ingrese el codigo de la serie a actualizar: ")
             while True:
+                target_codigo=input("Ingrese el codigo de la serie a actualizar: ")
                 try:
                     nuevo_precio=int(input("Ingrese el nuevo valor a asignar: "))
-                except: print("Debe ingresar un numero mayor o igual a 0")
-                else:
-                    if 0<=nuevo_precio:
-                        break
-                    else: print("Debe ingresar un numero mayor o igual a 0")
-            encontrado=actualizar_precio(target_codigo,nuevo_precio)
-            if encontrado:
-                
-                metricas[target_codigo.upper()][0]=nuevo_precio
-                print("Precio actualizado")
-            else: print("El código no existe")
+                except: 
+                    print("Debe ingresar un numero mayor o igual a 0")
+                    break
+                if nuevo_precio<0:
+                    print("Debe ingresar un numero mayor o igual a 0")
+                    break
+                encontrado=actualizar_precio(target_codigo,nuevo_precio)
+                if encontrado:
+                    print("Precio actualizado")
+                else: print("El código no existe")
+                while True:
+                    redo=input("¿Desea actualizar otro precio? s/n: ")
+                    if redo!="n" and redo!="s":
+                        print("Debe ingresar 's' o 'n'")
+                    else: break
+                if redo=="n":
+                    break
+            
         case 4:
 
             codigo=input("Ingrese el codigo: ")
@@ -204,7 +210,7 @@ while True:
             clasificacion=input("Ingrese la clasificacion ('TEEN' o '+18'): ")
             original=input("¿Es un titulo original? ingrese s/n: ")
             precio=input("Ingrese precio: ")
-            reproducciones=input("Ingrese cantidad de reproducciones: ")
+            reproducciones=input("Ingrese cantidad de reproducciones (en miles): ")
             validado=True
             if not validar_codigo(codigo):
                 validado=False
